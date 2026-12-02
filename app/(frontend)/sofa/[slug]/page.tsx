@@ -204,7 +204,7 @@ export default async function SofaPage({ params }: SofaPageProps) {
   return (
     <div className='w-full show-slow'>
       <div
-        className='pt-7.5 lg:pt-37 pb-12 md:pb-14 relative overflow-hidden'
+        className='pt-7.5 lg:pt-37 pb-12 md:pb-14 lg:pb-20 relative overflow-hidden'
         style={{ backgroundColor: hero.bgColor || "#E9E9E7" }}
       >
         <HeroBackground>
@@ -302,6 +302,7 @@ export default async function SofaPage({ params }: SofaPageProps) {
           title='Короткие видео и описание'
           subtitle='Обзор этой модели, про размеры и ткани'
           videos={videos}
+          className='lg:pt-20 lg:pb-25'
           aside={
             showcase.title && (
               <SofaShowcase
@@ -314,8 +315,6 @@ export default async function SofaPage({ params }: SofaPageProps) {
           }
         />
       )}
-
-      <CalculationSection socials={socials} />
 
       <ConfigSection
         title={sofa.configsTitle || undefined}

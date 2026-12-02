@@ -198,7 +198,7 @@
   --color-soft-button-text: #646464;
   /* Sofa specs list: 14px at 390px viewport → 18px at 1220px */
   --text-specs: clamp(0.875rem, 0.7575rem + 0.4819vw, 1.125rem);
-  /* Sofa hero subline (and the sofa name in the description block): 14→18px, 27px from lg */
+  /* Sofa hero subline: 14→18px, 27px from lg */
   --text-hero-line: clamp(0.875rem, 0.38vw + 0.78125rem, 1.125rem);
   --text-hero-line-lg: 1.6875rem;
   /* Video section heading: 32px → 50px, subtitle 18px → 30px (390px → 1220px) */

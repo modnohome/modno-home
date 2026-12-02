@@ -38,7 +38,7 @@ export const SofaShowcase: React.FC<SofaShowcaseProps> = ({
   return (
     <div className={`flex flex-col grow overflow-hidden text-brand-black ${className}`}>
       <div className='relative z-1 -mb-[calc(36%+1.25rem)]'>
-        <h3 className='text-hero-line lg:text-hero-line-lg font-bold leading-tight'>
+        <h3 className='text-lg font-bold leading-tight'>
           {title}
         </h3>
         {filledSpecs.length > 0 && (
