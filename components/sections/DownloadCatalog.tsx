@@ -107,15 +107,12 @@ export const DownloadCatalog: React.FC<DownloadCatalogProps> = ({
         <div className='relative flex flex-col lg:flex-row gap-6 md:gap-10 items-center overflow-hidden lg:min-h-100'>
           <div className={isFormSubmitted ? "w-full " : "w-full lg:w-1/2"}>
             <CallbackForm
-              title='Чтобы получить каталог, заполните форму'
-              subtitle=''
-              uppercase
-              buttonLabel='Жду каталог'
+              variant='catalog'
               onSuccess={() => setIsFormSubmitted(true)}
               image={
                 !isFormSubmitted ? (
                   <div
-                    className='-mb-25 -left-[8%] relative z-0 block md:hidden'
+                    className='-mb-25 -left-[8%] relative z-0 block md:hidden pointer-events-none'
                     style={{
                       width: "clamp(300px, 130vw, 600px)",
                       height: "clamp(250px, 110vw, 400px)",

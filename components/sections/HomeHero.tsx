@@ -220,10 +220,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
         <div className='relative flex flex-col lg:flex-row gap-6 md:gap-10 items-center overflow-hidden lg:min-h-100'>
           <div className={isFormSubmitted ? "w-full" : "w-full lg:w-1/2"}>
             <CallbackForm
-              title='Чтобы получить каталог, заполните форму'
-              subtitle=''
-              uppercase
-              buttonLabel='Жду каталог'
+              variant='catalog'
               onSuccess={() => setIsFormSubmitted(true)}
               image={
                 !isFormSubmitted ? (

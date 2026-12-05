@@ -192,7 +192,7 @@
   --color-story-yellow: var(--color-story-yellow);
   --color-story-red: var(--color-story-red);
   --color-story-purple: var(--color-story-purple);
-  /* Small light-blue buttons: "Перейти" on the thank-you screen, messenger choice */
+  /* Small light-blue "Перейти" buttons on the thank-you screen */
   --color-soft-button: #e6f2ff;
   --color-soft-button-hover: #d9e9fa;
   --color-soft-button-text: #646464;
@@ -209,6 +209,9 @@
   --text-section-title--line-height: 1.25;
   /* Section subtitles (videos, configurations): 18px → 30px (390px → 1220px) */
   --text-section-subtitle: clamp(1.125rem, 0.7726rem + 1.4458vw, 1.875rem);
+  /* Catalog form heading: 20px → 32px (390px → 1220px) */
+  --text-catalog-title: clamp(1.25rem, 0.8976rem + 1.4458vw, 2rem);
+  --text-catalog-title--line-height: 1.25;
 }
 
 .gradient-border-story {

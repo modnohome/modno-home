@@ -1,6 +1,5 @@
 import Link from "next/link";
 import React from "react";
-import { softButtonClass } from "./softButton";
 
 interface SocialCardProps {
   icon: React.ReactNode;
@@ -24,7 +23,7 @@ export const SocialCard: React.FC<SocialCardProps> = ({
       <Link
         href={href}
         target='_blank'
-        className={`${softButtonClass} px-6 py-2`}
+        className='rounded-sm bg-soft-button text-soft-button-text text-xs font-bold transition-colors hover:bg-soft-button-hover px-6 py-2'
       >
         {buttonText}
       </Link>

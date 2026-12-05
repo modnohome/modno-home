@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -83,10 +83,20 @@ export const Input: React.FC<InputProps> = ({
   };
 
   const errorToShow = externalPhoneError || phoneError;
+  const generatedId = useId();
+  const id = props.id ?? generatedId;
 
   return (
     <div className='w-full flex flex-col gap-2 min-w-[242px] md:min-w-[320px] relative'>
-      {label && <label className='text-sm font-medium'>{label}</label>}
+      {label && (
+        <label htmlFor={id} className='text-center text-lg leading-none text-brand-black'>
+          {label}
+        </label>
+      )}
+      {/* With a label the error goes under it; without one, above the field */}
+      {label && errorToShow && (
+        <p className='text-center text-red-500 text-xs'>{errorToShow}</p>
+      )}
       <div className='relative w-full overflow-hidden'>
         {isPhone && (
           <span className='absolute left-6 top-1/2 -translate-y-1/2 text-[14px] md:text-lg text-brand-black pointer-events-none'>
@@ -95,6 +105,7 @@ export const Input: React.FC<InputProps> = ({
         )}
         <input
           {...props}
+          id={id}
           type={isPhone ? "tel" : props.type}
           inputMode={isPhone ? "numeric" : props.inputMode}
           value={value}
@@ -109,7 +120,7 @@ export const Input: React.FC<InputProps> = ({
           } ${props.className || ""}`}
         />
       </div>
-      {isPhone && (
+      {isPhone && !label && (
         <p className='absolute bottom-full left-0 text-red-500 text-xs mb-1 whitespace-nowrap'>
           {errorToShow || ""}
         </p>

@@ -2,61 +2,65 @@
 
 import { MaxIcon, TelegramIcon } from "@/assets/icons";
 import { submitLead } from "@/lib/submitLead";
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { SuccessMessage } from "../common/SuccessMessage";
 import { type Messenger, useContacts } from "../providers/ContactsProvider";
 import { AppButton, Checkbox, Input } from "../ui";
-import { softButtonClass } from "../ui/softButton";
 
-const CATALOG_MESSENGERS: {
-  id: Messenger;
-  label: string;
-  /** Bare logo in the text color: gray, white once chosen */
-  icon: React.ReactNode;
-  /** Chosen option takes the messenger's own gradient, like its contact button */
-  checkedClass: string;
-}[] = [
-  {
-    id: "max",
-    label: "MAX",
-    icon: <MaxIcon variant='white' width={16} height={16} />,
-    checkedClass: "has-checked:bg-(image:--gradient-max)",
-  },
-  {
-    id: "telegram",
-    label: "Telegram",
-    icon: <TelegramIcon variant='white' width={16} height={16} />,
-    checkedClass: "has-checked:bg-(image:--gradient-telegram)",
-  },
+/** Messenger tiles the catalog form offers, in the design's order */
+const CATALOG_MESSENGERS: { id: Messenger; label: string; icon: React.ReactNode }[] = [
+  { id: "telegram", label: "Telegram", icon: <TelegramIcon width={60} height={46} /> },
+  { id: "max", label: "MAX", icon: <MaxIcon width={60} height={46} /> },
 ];
 
+const COPY = {
+  callback: {
+    title: "БЫСТРО ПЕРЕЗВОНИМ",
+    subtitle: "Заполните форму ниже",
+    buttonLabel: "ЖДУ ЗВОНКА",
+  },
+  catalog: {
+    title: "Выберите куда прислать каталог?",
+    subtitle: "",
+    buttonLabel: "ЖДУ КАТАЛОГ",
+  },
+};
+
 interface CallbackFormProps {
+  /** "catalog": the catalog request, the messenger choice comes first */
+  variant?: keyof typeof COPY;
   title?: string;
   subtitle?: string;
   buttonLabel?: string;
   image?: React.ReactNode;
   onSuccess?: () => void;
-  uppercase?: boolean;
   titleClassName?: string;
   sourcePage?: string;
 }
 
 export const CallbackForm: React.FC<CallbackFormProps> = ({
-  title = "БЫСТРО ПЕРЕЗВОНИМ",
-  subtitle = "Заполните форму ниже",
-  buttonLabel = "ЖДУ ЗВОНКА",
+  variant = "callback",
+  title: titleProp,
+  subtitle = COPY[variant].subtitle,
+  buttonLabel = COPY[variant].buttonLabel,
   image,
   onSuccess,
-  uppercase = false,
   titleClassName = "",
   sourcePage,
 }) => {
-  const isCatalog = Boolean(buttonLabel?.includes("каталог"));
+  const isCatalog = variant === "catalog";
+  const titleId = useId();
   const { catalogBots } = useContacts();
   // Catalog forms offer the messengers whose bot is set in settings.json
   const messengers = isCatalog
     ? CATALOG_MESSENGERS.filter(({ id }) => catalogBots[id])
     : [];
+  // With no bot there is nothing to choose: the manager sends the catalog
+  const title =
+    titleProp ??
+    (isCatalog && messengers.length === 0
+      ? "Чтобы получить каталог, заполните форму"
+      : COPY[variant].title);
 
   const [phone, setPhone] = useState("");
   const [messenger, setMessenger] = useState<Messenger | undefined>(
@@ -120,42 +124,24 @@ export const CallbackForm: React.FC<CallbackFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className='flex flex-col items-center'>
       <h2
-        className={`text-xl md:text-2xl font-bold text-brand-black ${uppercase ? "uppercase" : ""} ${subtitle ? "mb-2" : "mb-8"} text-center ${titleClassName || "max-w-[90%]"}`}
+        id={titleId}
+        className={`font-bold text-brand-black text-center ${isCatalog ? "text-catalog-title uppercase text-balance mb-4" : `text-xl md:text-2xl ${subtitle ? "mb-2" : "mb-8"}`} ${titleClassName || "max-w-[90%]"}`}
       >
         {title}
       </h2>
       {subtitle && (
-        <p
-          className={`text-brand-gray text-base ${uppercase ? "uppercase" : ""} mb-8 text-center`}
-        >
-          {subtitle}
-        </p>
+        <p className='text-brand-gray text-base mb-8 text-center'>{subtitle}</p>
       )}
       {image && image}
 
-      <div className='w-fit mb-4'>
-        <Input
-          placeholder='Ваш телефон'
-          isPhone={true}
-          value={phone}
-          onChange={(e) => {
-            setPhone(e.target.value);
-            setPhoneError("");
-          }}
-          phoneError={phoneError}
-        />
-      </div>
       {messengers.length > 0 && (
-        <fieldset className='mb-5 flex flex-col items-center'>
-          <legend className='w-full text-center text-[14px] md:text-[16px] text-brand-black mb-2'>
-            Куда прислать каталог?
-          </legend>
-          {/* Equal columns: both options as wide as the longer one */}
-          <div className='grid grid-flow-col auto-cols-fr gap-3'>
-            {messengers.map(({ id, label, icon, checkedClass }) => (
+        // The heading above asks the question
+        <fieldset aria-labelledby={titleId} className='mb-4 flex flex-col items-center'>
+          <div className='flex gap-7'>
+            {messengers.map(({ id, label, icon }) => (
               <label
                 key={id}
-                className={`${softButtonClass} ${checkedClass} flex items-center justify-center gap-2 px-5 py-2.5 leading-none cursor-pointer has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand-black/30`}
+                className='flex flex-col items-center gap-0.5 text-base text-brand-black cursor-pointer'
               >
                 <input
                   type='radio'
@@ -166,9 +152,12 @@ export const CallbackForm: React.FC<CallbackFormProps> = ({
                     setMessenger(id);
                     setMessengerError("");
                   }}
-                  className='sr-only'
+                  className='peer sr-only'
                 />
-                {icon}
+                {/* The chosen tile is outlined */}
+                <span className='flex rounded-lg ring-offset-2 transition-shadow peer-checked:ring-2 peer-checked:ring-brand-black peer-focus-visible:ring-2 peer-focus-visible:ring-brand-black/30'>
+                  {icon}
+                </span>
                 {label}
               </label>
             ))}
@@ -178,6 +167,19 @@ export const CallbackForm: React.FC<CallbackFormProps> = ({
           )}
         </fieldset>
       )}
+      <div className='w-fit mb-4'>
+        <Input
+          label={isCatalog ? "Укажите номер" : undefined}
+          placeholder='Ваш телефон'
+          isPhone={true}
+          value={phone}
+          onChange={(e) => {
+            setPhone(e.target.value);
+            setPhoneError("");
+          }}
+          phoneError={phoneError}
+        />
+      </div>
       <div className='mb-4'>
         <AppButton
           type='submit'
