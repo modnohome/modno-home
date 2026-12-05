@@ -302,7 +302,7 @@ export default async function SofaPage({ params }: SofaPageProps) {
           title='Короткие видео и описание'
           subtitle='Обзор этой модели, про размеры и ткани'
           videos={videos}
-          className='lg:pt-20 lg:pb-25'
+          className='lg:py-20'
           aside={
             showcase.title && (
               <SofaShowcase

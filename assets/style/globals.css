@@ -201,10 +201,14 @@
   /* Sofa hero subline: 14→18px, 27px from lg */
   --text-hero-line: clamp(0.875rem, 0.38vw + 0.78125rem, 1.125rem);
   --text-hero-line-lg: 1.6875rem;
-  /* Video section heading: 32px → 50px, subtitle 18px → 30px (390px → 1220px) */
+  /* Home video section heading: 32px → 50px (390px → 1220px) */
   --text-video-title: clamp(2rem, 1.4714rem + 2.1687vw, 3.125rem);
   --text-video-title--line-height: 1;
-  --text-video-subtitle: clamp(1.125rem, 0.7726rem + 1.4458vw, 1.875rem);
+  /* Sofa page section headings (configurations, videos): 28px → 42px (390px → 1220px) */
+  --text-section-title: clamp(1.75rem, 1.3389rem + 1.6867vw, 2.625rem);
+  --text-section-title--line-height: 1.25;
+  /* Section subtitles (videos, configurations): 18px → 30px (390px → 1220px) */
+  --text-section-subtitle: clamp(1.125rem, 0.7726rem + 1.4458vw, 1.875rem);
 }
 
 .gradient-border-story {

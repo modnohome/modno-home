@@ -67,7 +67,7 @@ export const VideoSection: React.FC<VideoSectionProps> = ({
   return (
     <>
       <section
-        className={`w-full ${aside ? "pt-10 md:pt-12.5 pb-4.5 md:pb-8.75" : "py-10 md:py-18"} ${className}`}
+        className={`w-full ${aside ? "pt-10 md:pt-12.5 pb-12 md:pb-14" : "py-10 md:py-18"} ${className}`}
       >
         <div className='content flex flex-col items-center'>
           {/* Centered Title */}
@@ -75,9 +75,10 @@ export const VideoSection: React.FC<VideoSectionProps> = ({
             title={title}
             subtitle={subtitle}
             className={`text-center mb-8.75 ${aside ? "md:mb-12.5" : "md:mb-10"}`}
-            titleClassName='text-video-title'
+            // The sofa page variant (with a description) matches its other section headings
+            titleClassName={aside ? "text-section-title" : "text-video-title"}
             // a line break in the subtitle text applies on mobile only
-            subtitleClassName='text-video-subtitle mt-2.5 max-md:whitespace-pre-line'
+            subtitleClassName={`text-section-subtitle ${aside ? "mt-1" : "mt-2.5"} max-md:whitespace-pre-line`}
           />
 
           {aside ? (
