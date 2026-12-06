@@ -2,6 +2,7 @@
 
 import { MaxIcon, TelegramIcon } from "@/assets/icons";
 import { submitLead } from "@/lib/submitLead";
+import Image from "next/image";
 import React, { useId, useState } from "react";
 import { SuccessMessage } from "../common/SuccessMessage";
 import { type Messenger, useContacts } from "../providers/ContactsProvider";
@@ -32,7 +33,6 @@ interface CallbackFormProps {
   title?: string;
   subtitle?: string;
   buttonLabel?: string;
-  image?: React.ReactNode;
   onSuccess?: () => void;
   titleClassName?: string;
   sourcePage?: string;
@@ -43,7 +43,6 @@ export const CallbackForm: React.FC<CallbackFormProps> = ({
   title: titleProp,
   subtitle = COPY[variant].subtitle,
   buttonLabel = COPY[variant].buttonLabel,
-  image,
   onSuccess,
   titleClassName = "",
   sourcePage,
@@ -123,6 +122,19 @@ export const CallbackForm: React.FC<CallbackFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className='flex flex-col items-center'>
+      {isCatalog && (
+        // On mobile the catalog sits above the heading; wider screens show it
+        // beside the form. The picture's content is right of centre and has
+        // empty space under it, hence the negative margins (margins, not
+        // positioning, so the heading still paints over the picture's shadow).
+        <Image
+          src='/images/catalog.webp'
+          alt='Каталог мебели'
+          width={642}
+          height={611}
+          className='md:hidden w-68 max-w-none h-auto -ml-12 -mb-16'
+        />
+      )}
       <h2
         id={titleId}
         className={`font-bold text-brand-black text-center ${isCatalog ? "text-catalog-title uppercase text-balance mb-4" : `text-xl md:text-2xl ${subtitle ? "mb-2" : "mb-8"}`} ${titleClassName || "max-w-[90%]"}`}
@@ -132,7 +144,6 @@ export const CallbackForm: React.FC<CallbackFormProps> = ({
       {subtitle && (
         <p className='text-brand-gray text-base mb-8 text-center'>{subtitle}</p>
       )}
-      {image && image}
 
       {messengers.length > 0 && (
         // The heading above asks the question
