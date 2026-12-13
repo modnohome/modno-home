@@ -9,6 +9,11 @@
 // token); the manager chats are kept in catalog-bot-managers.json next to
 // send-config.php.
 //
+// The Telegram bot also works in the direct messages of the company's channel, when
+// it is the channel's admin with the right to manage direct messages: a person who
+// writes "каталог" there gets the PDF in their chat with the channel. The channel's
+// admins answer everything else there themselves.
+//
 // This file is the webhook of both bots. The bot tokens and the PDF path come from
 // send-config.php one level above the site root (see send-config.example.php), the
 // PDF itself lives there too, so it is not downloadable from the site.
@@ -180,13 +185,19 @@ function pdf($file, $name)
     return new CURLFile($file, 'application/pdf', $name);
 }
 
-function sendTelegramCatalog($token, $chatId, $file, $name)
+/** $topic: the person's topic in the channel's direct messages, '' for a chat with the bot. */
+function sendTelegramCatalog($token, $chatId, $file, $name, $topic = '')
 {
-    list($status, $result, $raw) = post(TELEGRAM_API . $token . '/sendDocument', [
+    $fields = [
         'chat_id' => $chatId,
-        'caption' => catalogCaption('telegram'),
+        // The channel's admins read its direct messages, so questions are always welcome there
+        'caption' => $topic === '' ? catalogCaption('telegram') : CAPTION . "\n" . CAPTION_ASK,
         'document' => pdf($file, $name),
-    ]);
+    ];
+    if ($topic !== '') {
+        $fields['direct_messages_topic_id'] = $topic;
+    }
+    list($status, $result, $raw) = post(TELEGRAM_API . $token . '/sendDocument', $fields);
     if (empty($result['ok'])) {
         error_log("catalog-bot.php: Telegram sendDocument failed ($status): $raw");
     }
@@ -274,6 +285,28 @@ function onTelegramMessage($token, $message, $catalogFile, $catalogName)
             'message_id' => $message['message_id'],
             'reply_parameters' => ['message_id' => $sent['message_id']],
         ]);
+    }
+}
+
+/** Whether a message asks for the catalog: the word alone, in any case, punctuation aside. */
+function asksForCatalog($text)
+{
+    return preg_match('/^[\s\p{P}]*каталог[\s\p{P}]*$/iu', $text) === 1;
+}
+
+/**
+ * A message in the channel's direct messages. Each person has a topic there, where the
+ * channel's admins answer them; "каталог" from the person gets the PDF in that topic.
+ */
+function onChannelDirectMessage($token, $message, $catalogFile, $catalogName)
+{
+    $topic = isset($message['direct_messages_topic']) && is_array($message['direct_messages_topic'])
+        ? $message['direct_messages_topic'] : [];
+    $person = isset($topic['user']) ? value($topic['user'], 'id') : '';
+    // Replies of the channel's admins in the topic are not requests
+    $fromPerson = $person !== '' && isset($message['from']) && value($message['from'], 'id') === $person;
+    if (value($topic, 'topic_id') !== '' && $fromPerson && asksForCatalog(value($message, 'text'))) {
+        sendTelegramCatalog($token, value($message['chat'], 'id'), $catalogFile, $catalogName, value($topic, 'topic_id'));
     }
 }
 
@@ -394,6 +427,8 @@ if ($bot === 'telegram' && $telegramToken !== '') {
     $private = isset($message['chat']) && value($message['chat'], 'type') === 'private';
     if ($private && value($message['chat'], 'id') !== '' && empty($message['from']['is_bot'])) {
         onTelegramMessage($telegramToken, $message, $catalogFile, $catalogName);
+    } elseif (isset($message['chat']) && !empty($message['chat']['is_direct_messages'])) {
+        onChannelDirectMessage($telegramToken, $message, $catalogFile, $catalogName);
     }
     exit;
 }
