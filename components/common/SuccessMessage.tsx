@@ -12,8 +12,26 @@ const MESSENGER_NAMES: Record<Messenger, string> = {
   telegram: "Telegram",
 };
 
+/** What to do in the chat the catalog form opened, so the PDF comes */
+const CATALOG_HINTS: Record<Messenger, React.ReactNode> = {
+  // MAX: our bot, it sends the PDF after "Start"
+  max: (
+    <>
+      Каталог пришлёт наш бот в MAX: <br className='hidden md:inline' />
+      нажмите «Старт» в чате с ним
+    </>
+  ),
+  // Telegram: the channel's direct messages, the bot answers "каталог" there
+  telegram: (
+    <>
+      Напишите «каталог» в чате <br className='hidden md:inline' />
+      нашего канала в Telegram: пришлём PDF
+    </>
+  ),
+};
+
 interface SuccessMessageProps {
-  /** The catalog form sent the person to this messenger's bot */
+  /** The catalog form sent the person to this messenger for the PDF */
   catalogIn?: Messenger;
 }
 
@@ -33,11 +51,9 @@ export const SuccessMessage: React.FC<SuccessMessageProps> = ({
         {botLink ? (
           <>
             <p className='text-[18px] text-brand-black font-bold leading-[1.2] max-w-100'>
-              Каталог пришлёт наш бот в {MESSENGER_NAMES[catalogIn]}:{" "}
-              <br className='hidden md:inline' />
-              нажмите «Старт» в чате с ним
+              {CATALOG_HINTS[catalogIn]}
             </p>
-            {/* The form opens the bot itself; this link is for a blocked pop-up */}
+            {/* The form opens the chat itself; this link is for a blocked pop-up */}
             <Link
               href={botLink}
               target='_blank'
