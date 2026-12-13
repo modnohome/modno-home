@@ -27,7 +27,7 @@
     }
   },
   "catalogBots": {
-    "telegram": "https://t.me/modno_home?direct",
+    "telegram": "https://t.me/modno_home_bot?start=catalog",
     "max": "https://max.ru/se15090319_bot?start=catalog"
   },
   "footer": {

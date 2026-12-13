@@ -9,7 +9,7 @@ type Links = Partial<Record<Messenger, string>>;
 interface Contacts {
   /** Company profiles: `header.socials` in settings.json */
   socials: Links;
-  /** Chats where the catalog PDF is sent (MAX bot, Telegram channel's direct messages): `catalogBots` in settings.json */
+  /** Bots that send the catalog PDF after "Start": `catalogBots` in settings.json */
   catalogBots: Links;
 }
 

@@ -9,10 +9,10 @@
 // token); the manager chats are kept in catalog-bot-managers.json next to
 // send-config.php.
 //
-// The Telegram bot also works in the direct messages of the company's channel, when
-// it is the channel's admin with the right to manage direct messages: a person who
-// writes "каталог" there gets the PDF in their chat with the channel. The channel's
-// admins answer everything else there themselves.
+// In Telegram the catalog comes with a button to the direct messages of the company's
+// channel, where the channel's admins answer questions too. The bot also works there,
+// when it is the channel's admin with the right to manage direct messages: a person
+// who writes "каталог" there gets the PDF in their chat with the channel.
 //
 // This file is the webhook of both bots. The bot tokens and the PDF path come from
 // send-config.php one level above the site root (see send-config.example.php), the
@@ -28,6 +28,11 @@ const MAX_API = 'https://platform-api2.max.ru';
 const MAX_CA_FILE = __DIR__ . '/russian-trusted-root-ca.pem';
 const CAPTION = 'Здравствуйте! Высылаем каталог диванов MODNO HOME с ценами и размерами.';
 const CAPTION_ASK = 'Если появятся вопросы, напишите их здесь: менеджер ответит.';
+// Telegram: the chat with the company's channel, under the catalog as a button
+const TELEGRAM_CHANNEL_CHAT = 'https://t.me/modno_home?direct';
+const CHANNEL_CHAT_BUTTON = 'Написать в чат канала';
+const CAPTION_ASK_OR_CHANNEL = 'Если появятся вопросы, напишите их здесь или в чате нашего канала (кнопка ниже): менеджер ответит.';
+const CAPTION_ASK_CHANNEL = 'Если появятся вопросы, напишите их в чате нашего канала: кнопка ниже.';
 const MANAGER_JOINED = 'Готово! Сюда будут приходить сообщения клиентов из этого бота. Чтобы ответить клиенту, ответьте на сообщение с его именем (свайп влево или «Ответить»): бот передаст ответ.';
 const MANAGER_WRONG_CODE = 'Неверный код.';
 const MANAGER_SAVE_FAILED = 'Не удалось сохранить, сообщите разработчику сайта.';
@@ -185,18 +190,28 @@ function pdf($file, $name)
     return new CURLFile($file, 'application/pdf', $name);
 }
 
-/** $topic: the person's topic in the channel's direct messages, '' for a chat with the bot. */
-function sendTelegramCatalog($token, $chatId, $file, $name, $topic = '')
+/** sendDocument fields; $topic: the person's topic in the channel's direct messages, '' for a chat with the bot. */
+function telegramCatalogFields($chatId, $file, $name, $topic)
 {
-    $fields = [
-        'chat_id' => $chatId,
-        // The channel's admins read its direct messages, so questions are always welcome there
-        'caption' => $topic === '' ? catalogCaption('telegram') : CAPTION . "\n" . CAPTION_ASK,
-        'document' => pdf($file, $name),
-    ];
-    if ($topic !== '') {
+    $fields = ['chat_id' => $chatId, 'document' => pdf($file, $name)];
+    if ($topic === '') {
+        // In the bot's chat questions go to the manager, if one joined, or to the channel's chat
+        $ask = managerChat('telegram') !== '' ? CAPTION_ASK_OR_CHANNEL : CAPTION_ASK_CHANNEL;
+        $fields['caption'] = CAPTION . "\n" . $ask;
+        $fields['reply_markup'] = json_encode([
+            'inline_keyboard' => [[['text' => CHANNEL_CHAT_BUTTON, 'url' => TELEGRAM_CHANNEL_CHAT]]],
+        ], JSON_UNESCAPED_UNICODE);
+    } else {
+        // The channel's admins read its direct messages
+        $fields['caption'] = CAPTION . "\n" . CAPTION_ASK;
         $fields['direct_messages_topic_id'] = $topic;
     }
+    return $fields;
+}
+
+function sendTelegramCatalog($token, $chatId, $file, $name, $topic = '')
+{
+    $fields = telegramCatalogFields($chatId, $file, $name, $topic);
     list($status, $result, $raw) = post(TELEGRAM_API . $token . '/sendDocument', $fields);
     if (empty($result['ok'])) {
         error_log("catalog-bot.php: Telegram sendDocument failed ($status): $raw");
